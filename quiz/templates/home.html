@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Quiz Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'quiz/style.css' %}">
+</head>
+<body>
+    <header class="site-navbar mb-4">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <a class="site-brand" href="{% url 'home' %}">Quiz Management System</a>
+            <nav class="site-nav-links">
+                <a class="site-nav-link active" href="{% url 'home' %}">Home</a>
+                <a class="site-nav-link" href="{% url 'quiz_list' %}">Quizzes</a>
+
+                {% if user.is_authenticated %}
+                    <a class="site-nav-link" href="{% url 'my_results' %}">My Results</a>
+                    <a class="site-nav-link" href="{% url 'profile' %}">Profile</a>
+                    <span class="site-nav-user">Hi, {{ user.username }}</span>
+                    <form method="post" action="{% url 'logout' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-nav-signout">Logout</button>
+                    </form>
+                {% else %}
+                    <a class="site-nav-link" href="{% url 'login' %}">Login</a>
+                    <a class="btn-nav-cta" href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container pb-5">
+        <section class="hero-panel mb-4">
+            <span class="hero-kicker">Quiz Management System</span>
+            <h1>Interactive Quiz Platform</h1>
+            <p>
+                Browse available quizzes, create an account or sign in, and attempt quizzes smoothly.
+            </p>
+
+            {% if user.is_authenticated %}
+                <p class="fw-semibold mb-3" style="color: var(--brand-primary-hover);">
+                    Signed in as <strong>{{ user.username }}</strong>
+                </p>
+                <a href="{% url 'quiz_list' %}" class="btn-theme-primary">Browse Quizzes</a>
+            {% else %}
+                <div class="d-flex justify-content-center flex-wrap gap-2">
+                    <a href="{% url 'quiz_list' %}" class="btn-theme-primary">Explore Quizzes</a>
+                    <a href="{% url 'register' %}" class="btn-theme-secondary">Register</a>
+                    <a href="{% url 'login' %}" class="btn-theme-outline">Login</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="metric-box">
+                    <div class="metric-title">Total Quizzes</div>
+                    <div class="metric-num">{{ quizzes|length }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="metric-box">
+                    <div class="metric-title">Total Questions in Database</div>
+                    <div class="metric-num">{{ total_questions_count }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Available Quizzes</h4>
+            <a href="{% url 'quiz_list' %}" class="btn-theme-outline py-2 px-3 small">View All</a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            {% for quiz in quizzes %}
+            <div class="col">
+                <article class="quiz-item-card">
+                    <div>
+                        <h5 class="fw-bold mb-2">{{ quiz.title }}</h5>
+                        <div class="quiz-item-meta">
+                            Questions Available: <strong>{{ quiz.questions.count }}</strong>
+                            {% if quiz.total_questions %}
+                                &bull; Target: <strong>{{ quiz.total_questions }}</strong>
+                            {% endif %}
+                        </div>
+                        <p class="text-secondary mb-0">{{ quiz.description }}</p>
+                    </div>
+                    <div class="quiz-item-footer">
+                        <small class="text-muted">Created on {{ quiz.created_at|date:"d M Y" }}</small>
+                        <a href="{% url 'quiz_detail' quiz.id %}" class="btn-theme-primary py-2 px-3 small">Attempt Quiz</a>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center rounded-3">No quizzes available yet.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>
